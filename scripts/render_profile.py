@@ -2,9 +2,11 @@
 from pathlib import Path
 from html import escape
 import json
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 config = json.loads((ROOT / 'assets/profile.json').read_text(encoding='utf-8'))
+fields = {key: value for section in config['sections'] for key, value in section['fields']}
 source = (ROOT / 'assets/portrait-ascii.txt').read_text(encoding='utf-8-sig').splitlines()
 source = [line for line in source if line.strip()]
 left = min(len(line) - len(line.lstrip()) for line in source)
@@ -28,7 +30,7 @@ for y in range(rows):
     art.append(line)
 
 svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="CANVAS_HEIGHT" viewBox="0 0 960 CANVAS_HEIGHT" role="img" aria-labelledby="title desc">',
-       '<title id="title">AnkitEcho terminal profile</title><desc id="desc">ASCII portrait beside Ankit’s profile, tools and contact links.</desc>',
+       f'<title id="title">{escape(config["handle"])} terminal profile</title><desc id="desc">ASCII portrait beside the profile, tools and contact details.</desc>',
        '<rect width="960" height="CANVAS_HEIGHT" rx="12" fill="#161b22"/>',
        '<g font-family="Consolas, Liberation Mono, monospace" font-size="13" xml:space="preserve">']
 
@@ -62,3 +64,34 @@ for i, line in enumerate(art):
 canvas_height = last_baseline + 20
 svg.append('</g></svg>')
 (ROOT / 'assets/terminal-profile.svg').write_text(''.join(svg).replace('CANVAS_HEIGHT', str(canvas_height)), encoding='utf-8')
+
+# Keep the GitHub-rendered links and image description in sync with the JSON.
+links = []
+for section in config['sections']:
+    if section['title'].casefold() != 'contact':
+        continue
+    for key, value in section['fields']:
+        if '@' in value and '://' not in value:
+            url = 'mailto:' + quote(value, safe='@._+-')
+        elif value.startswith(('https://', 'http://')):
+            url = value
+        elif value.startswith(('github.com/', 'linkedin.com/', 'www.linkedin.com/')):
+            url = 'https://' + value
+        else:
+            continue
+        links.append(f'[{key}]({url})')
+
+description = ' · '.join(fields[k] for k in ('Name', 'Education', 'Focus') if k in fields)
+block = ('<!-- profile:begin -->\n'
+         f'<img src="assets/terminal-profile.svg" width="100%" alt="{escape(description, quote=True)}" />\n')
+if links:
+    block += '\n**' + ' · '.join(links) + '**\n'
+block += '<!-- profile:end -->'
+readme_path = ROOT / 'README.md'
+readme = readme_path.read_text(encoding='utf-8')
+begin, end = '<!-- profile:begin -->', '<!-- profile:end -->'
+if begin not in readme or end not in readme:
+    raise ValueError('README.md must contain profile:begin and profile:end markers')
+before, rest = readme.split(begin, 1)
+_, after = rest.split(end, 1)
+readme_path.write_text(before + block + after, encoding='utf-8')
