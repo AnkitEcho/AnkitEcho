@@ -15,7 +15,7 @@ source = [line[left:right].ljust(right - left) for line in source]
 ramp = ' .:-=+*#%@'
 density = {c: i for i, c in enumerate(ramp)}
 density.update({'@': 9, '%': 8, '#': 7})
-cols, rows = 43, 35
+cols, rows = 43, 31
 height, width = len(source), len(source[0])
 art = []
 for y in range(rows):
@@ -27,16 +27,16 @@ for y in range(rows):
         line += ramp[round(sum(tile) / len(tile))]
     art.append(line)
 
-svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">',
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="CANVAS_HEIGHT" viewBox="0 0 960 CANVAS_HEIGHT" role="img" aria-labelledby="title desc">',
        '<title id="title">AnkitEcho terminal profile</title><desc id="desc">ASCII portrait beside Ankit’s profile, tools and contact links.</desc>',
-       '<rect width="960" height="560" rx="12" fill="#161b22"/>',
+       '<rect width="960" height="CANVAS_HEIGHT" rx="12" fill="#161b22"/>',
        '<g font-family="Consolas, Liberation Mono, monospace" font-size="13" xml:space="preserve">']
 
-def text(x, y, value, color):
-    svg.append(f'<text x="{x}" y="{y}" fill="{color}">{escape(value)}</text>')
+text_baselines = []
 
-for i, line in enumerate(art):
-    text(16, 30 + round(i * 14.7), line, '#b9c4ce')
+def text(x, y, value, color):
+    text_baselines.append(y)
+    svg.append(f'<text x="{x}" y="{y}" fill="{color}">{escape(value)}</text>')
 
 x, y = 370, 30
 text(x, y, config['handle'] + '@profile ' + '─' * 53, '#b9c4ce')
@@ -54,5 +54,11 @@ for section in config['sections']:
         text(x + round(end), y, value, '#a5d6ff')
         y += 18
     y += 11
+
+# Match the first and last portrait baselines to the profile text.
+last_baseline = max(text_baselines)
+for i, line in enumerate(art):
+    text(16, 30 + round(i * (last_baseline - 30) / (rows - 1)), line, '#b9c4ce')
+canvas_height = last_baseline + 20
 svg.append('</g></svg>')
-(ROOT / 'assets/terminal-profile.svg').write_text(''.join(svg), encoding='utf-8')
+(ROOT / 'assets/terminal-profile.svg').write_text(''.join(svg).replace('CANVAS_HEIGHT', str(canvas_height)), encoding='utf-8')
