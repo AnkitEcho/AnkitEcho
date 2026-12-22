@@ -2,8 +2,6 @@
 
 <img src="assets/hero.svg" width="100%" alt="Pixel night lab of Ankit Shrivastava">
 
-<sub>The window shows the weather in Delhi; the monitor shows my latest commits.</sub>
-
 <a href="https://github.com/AnkitEcho">GitHub</a> · <a href="https://www.linkedin.com/in/ankit--shrivastava/">LinkedIn</a>
 
 <img src="assets/about.svg" width="100%" alt="Fresher at IIT Roorkee. AI/ML enthusiast working across data science, deep learning, computer vision, robotics and intelligent systems.">
