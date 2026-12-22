@@ -1,0 +1,58 @@
+"""Render the editable terminal profile from the portrait and profile JSON."""
+from pathlib import Path
+from html import escape
+import json
+
+ROOT = Path(__file__).resolve().parents[1]
+config = json.loads((ROOT / 'assets/profile.json').read_text(encoding='utf-8'))
+source = (ROOT / 'assets/portrait-ascii.txt').read_text(encoding='utf-8-sig').splitlines()
+source = [line for line in source if line.strip()]
+left = min(len(line) - len(line.lstrip()) for line in source)
+right = max(len(line.rstrip()) for line in source)
+source = [line[left:right].ljust(right - left) for line in source]
+
+# Average character density over each tile to fit the portrait beside the text.
+ramp = ' .:-=+*#%@'
+density = {c: i for i, c in enumerate(ramp)}
+density.update({'@': 9, '%': 8, '#': 7})
+cols, rows = 43, 35
+height, width = len(source), len(source[0])
+art = []
+for y in range(rows):
+    line = ''
+    for x in range(cols):
+        tile = [density.get(source[sy][sx], 0)
+                for sy in range(y * height // rows, max(y * height // rows + 1, (y + 1) * height // rows))
+                for sx in range(x * width // cols, max(x * width // cols + 1, (x + 1) * width // cols))]
+        line += ramp[round(sum(tile) / len(tile))]
+    art.append(line)
+
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">',
+       '<title id="title">AnkitEcho terminal profile</title><desc id="desc">ASCII portrait beside Ankit’s profile, tools and contact links.</desc>',
+       '<rect width="960" height="560" rx="12" fill="#161b22"/>',
+       '<g font-family="Consolas, Liberation Mono, monospace" font-size="13" xml:space="preserve">']
+
+def text(x, y, value, color):
+    svg.append(f'<text x="{x}" y="{y}" fill="{color}">{escape(value)}</text>')
+
+for i, line in enumerate(art):
+    text(16, 30 + round(i * 14.7), line, '#b9c4ce')
+
+x, y = 370, 30
+text(x, y, config['handle'] + '@profile ' + '─' * 53, '#b9c4ce')
+y += 20
+for section in config['sections']:
+    text(x, y, '· ' + section['title'] + ' ' + '─' * (52 - len(section['title'])), '#b9c4ce')
+    y += 20
+    for key, value in section['fields']:
+        text(x, y, '· ', '#738398')
+        text(x + 16, y, key + ':', '#ffa657')
+        start = 16 + (len(key) + 1) * 7.8
+        end = 64 * 7.8 - len(value) * 7.8
+        if end > start + 12:
+            text(x + round(start) + 8, y, '·' * max(1, int((end - start - 12) / 7.8)), '#738398')
+        text(x + round(end), y, value, '#a5d6ff')
+        y += 18
+    y += 11
+svg.append('</g></svg>')
+(ROOT / 'assets/terminal-profile.svg').write_text(''.join(svg), encoding='utf-8')

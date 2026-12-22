@@ -1,29 +1,11 @@
-# Editing the Night Lab profile
+# Editing your profile
 
-## Text and links
+- Edit `assets/profile.json` to change the terminal fields and section headings.
+- Edit `assets/portrait-ascii.txt` to change the original ASCII portrait. The renderer scales it to fit the panel.
+- Run `python scripts/render_profile.py` from the repository root to regenerate `assets/terminal-profile.svg`. Python 3 is the only dependency.
+- Edit `README.md` directly for links, projects and the plain-text description.
+- The original panda image remains available at `assets/panda-profile.png` if you want to use it later.
 
-Edit `README.md` directly to change your introduction, skills, links and sections. GitHub renders Markdown and a limited subset of HTML.
+You can also edit the SVG directly. Regenerating it overwrites those edits. If you change the amount of profile text substantially, adjust the canvas size and spacing in the renderer to keep everything visible.
 
-## Banner and project cards
-
-Edit `assets/lab-config.json` to change the banner text and project cards. Run the following from the repository root with Python 3 installed.
-
-```sh
-python scripts/render_banner.py
-```
-
-The script writes `assets/night-lab.svg` and numbered `assets/project-*.svg` files. It uses only the Python standard library. The drawing and colors are editable in `scripts/render_banner.py` or directly in the SVG files. Direct SVG edits will be overwritten when you regenerate.
-
-If you change a project URL, add a project or reorder cards, update the linked images in the **Selected projects** section of `README.md` to match the JSON order. Remove unused numbered SVG files when removing cards.
-
-## Portrait
-
-Replace `assets/panda-profile.png` with your preferred image, keeping the filename or updating the image path and alt text in `README.md`.
-
-## Activity graph
-
-The expandable graph uses the public `github-readme-activity-graph.vercel.app` service. It requires that service to be available. The link below it opens your GitHub profile directly. You can remove the graph's `<details>` block if you prefer to use GitHub alone.
-
-## Publish
-
-GitHub displays the README from the public repository named `AnkitEcho/AnkitEcho`. Commit the README and assets together to its default branch. No workflow or secret is required for the local artwork.
+Commit the updated README and assets to the default branch of your public `AnkitEcho/AnkitEcho` repository to publish the profile.

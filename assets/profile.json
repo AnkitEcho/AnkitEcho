@@ -1,0 +1,10 @@
+{
+  "handle": "AnkitEcho",
+  "sections": [
+    {"title": "Profile", "fields": [["Name", "Ankit Shrivastava"], ["Education", "IIT Roorkee · Fresher"], ["Location", "Delhi, India"], ["Focus", "AI/ML · Computer Vision"]]},
+    {"title": "Languages", "fields": [["Programming", "Python, C++"], ["Web", "HTML, CSS"], ["Frameworks", "PyTorch"]]},
+    {"title": "Toolkit", "fields": [["Libraries", "NumPy, Pandas, SciPy"], ["Vision", "OpenCV, Pillow, PIQ"], ["ML & plots", "scikit-learn, Matplotlib"], ["Tools", "Git, GitHub, VS Code"], ["Notebooks", "Jupyter, Kaggle, Colab"]]},
+    {"title": "Exploring", "fields": [["Interests", "Deep learning, robotics"], ["Next up", "Intelligent systems"]]},
+    {"title": "Contact", "fields": [["GitHub", "github.com/AnkitEcho"], ["LinkedIn", "linkedin.com/in/ankit--shrivastava"]]}
+  ]
+}
