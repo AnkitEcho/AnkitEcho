@@ -1,0 +1,23 @@
+{
+  "name": "Ankit Shrivastava",
+  "handle": "AnkitEcho",
+  "title": "NIGHT LAB",
+  "focus": "AI / ML • Computer Vision",
+  "status": "LEARNING & BUILDING",
+  "projects": [
+    {
+      "name": "PixelPlay_Hackathon_VLG",
+      "description": "Image restoration for corrupted satellite tiles.",
+      "stack": "Jupyter Notebook · Computer Vision",
+      "url": "https://github.com/AnkitEcho/PixelPlay_Hackathon_VLG",
+      "icon": "pixels"
+    },
+    {
+      "name": "object-tracking-bot",
+      "description": "Real-time balloon detection and tracking with ESP32-CAM and YOLOv8.",
+      "stack": "Python · YOLOv8 · ESP32-CAM",
+      "url": "https://github.com/AnkitEcho/object-tracking-bot",
+      "icon": "target"
+    }
+  ]
+}
